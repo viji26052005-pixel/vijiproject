@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './CustomerAddForm.css';
+import './Customeraddform.css';
 
 function CustomerAddForm() {
 
