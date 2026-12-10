@@ -1,0 +1,25 @@
+.customer-form-container {
+  width: 50%;
+  margin: 40px auto;
+  padding: 25px;
+  border: 1px solid #ddd;
+}
+
+.customer-form-container h2 {
+  text-align: center;
+}
+
+.customer-form-container input {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin: 15px 0;
+  box-sizing: border-box;
+}
+
+.customer-form-container button {
+  background-color: orange;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+}

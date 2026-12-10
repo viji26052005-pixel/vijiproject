@@ -1,0 +1,29 @@
+.all-products {
+  padding: 25px;
+}
+
+.all-products h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.all-products table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.all-products th,
+.all-products td {
+  padding: 10px;
+  border: 1px solid rgb(255, 0, 140);
+  text-align: center;
+}
+
+.all-products button {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: orange;
+}

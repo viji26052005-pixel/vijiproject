@@ -1,0 +1,123 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.product-container {
+  width: 100%;
+  max-width: 550px;
+  margin: 40px auto;
+  padding: 30px 35px;
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
+  font-family: Arial, sans-serif;
+}
+
+.product-container h2 {
+  text-align: center;
+  color: #252b42;
+  font-size: 27px;
+  margin-bottom: 28px;
+  font-weight: 700;
+}
+
+.product-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.product-container label {
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+.product-container input[type="text"],
+.product-container input[type="number"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d5d9e2;
+  border-radius: 8px;
+  outline: none;
+  font-size: 15px;
+  background: #fafbff;
+  transition: 0.3s;
+}
+
+.product-container input:focus {
+  border-color: #6366f1;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.product-container input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  border: 2px dashed #a5b4fc;
+  border-radius: 8px;
+  background: #f5f6ff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.product-container input[type="file"]:hover {
+  border-color: #6366f1;
+  background: #eef0ff;
+}
+
+.product-container label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+.product-container input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #6366f1;
+  cursor: pointer;
+}
+
+.product-container button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #6366f1, #4338ca);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.product-container button:hover {
+  background: linear-gradient(135deg, #4f46e5, #3730a3);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(79, 70, 229, 0.25);
+}
+
+.product-container button:active {
+  transform: scale(0.98);
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .product-container {
+    width: 94%;
+    margin: 20px auto;
+    padding: 22px 18px;
+  }
+
+  .product-container h2 {
+    font-size: 23px;
+  }
+}

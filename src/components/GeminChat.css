@@ -1,0 +1,98 @@
+
+.gemini-container {
+    width: 100%;
+    max-width: 750px;
+    height: 600px;
+    margin: 20px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.gemini-header {
+    background: #4f46e5;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+.gemini-header h2 {
+    margin: 0;
+}
+
+.gemini-header p {
+    margin: 6px 0 0;
+}
+
+.gemini-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.gemini-welcome {
+    text-align: center;
+    margin-top: 100px;
+    color: #64748b;
+}
+
+.gemini-message {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    max-width: 80%;
+    overflow-wrap: anywhere;
+}
+
+.gemini-message p {
+    white-space: pre-wrap;
+    margin-bottom: 0;
+}
+
+.gemini-message.user {
+    background: #dbeafe;
+    margin-left: auto;
+}
+
+.gemini-message.ai {
+    background: #f1f5f9;
+    margin-right: auto;
+}
+
+.gemini-input-area {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-top: 1px solid #ddd;
+}
+
+.gemini-input-area input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.gemini-input-area button {
+    padding: 12px 20px;
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.gemini-input-area button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .gemini-container {
+        height: 80vh;
+        margin: 10px auto;
+    }
+}

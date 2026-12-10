@@ -1,0 +1,9 @@
+.about-container {
+  text-align: center;
+  padding: 30px;
+}
+
+.about-container h1 {
+  color: #333;
+  font-size: 30px;
+}
