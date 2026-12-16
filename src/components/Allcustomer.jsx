@@ -39,7 +39,7 @@ function AllCustomer() {
       setLoading(true);
 
       const response = await axios.get(
-        'http://localhost:8000/order/api/customer/',
+        'https://viji-django-latest.onrender.com/order/api/customer/',
         {
           withCredentials: true
         }
@@ -97,7 +97,7 @@ function AllCustomer() {
       const csrfToken = getCsrfToken();
 
       await axios.delete(
-        `http://localhost:8000/order/api/customer/${id}/`,
+        `https://viji-django-latest.onrender.com/order/api/customer/${id}/`,
         {
           withCredentials: true,
           headers: {

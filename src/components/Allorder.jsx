@@ -37,7 +37,7 @@ function AllOrder() {
     try {
 
       const response = await axios.get(
-        'http://localhost:8000/order/api/order/',
+        'https://viji-django-latest.onrender.com/order/api/order/',
         {
           withCredentials: true
         }
@@ -95,14 +95,13 @@ function AllOrder() {
       const csrfToken = getCsrfToken();
 
       await axios.delete(
-        `http://localhost:8000/order/api/order/${id}/`,
+        `https://viji-django-latest.onrender.com/order/api/order/${id}/`,
         {
           withCredentials: true,
           headers: {
             'X-CSRFToken': csrfToken
           }
         }
-      );
 
       alert('Order deleted successfully');
 

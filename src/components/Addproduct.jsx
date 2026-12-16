@@ -32,7 +32,7 @@ function Addproduct() {
 
       // STEP 1: Get CSRF token from Django
       const csrfResponse = await fetch(
-        'http://localhost:8000/csrf/',
+        'https://viji-django-latest.onrender.com/csrf/',
         {
           method: 'GET',
           credentials: 'include'
@@ -66,7 +66,7 @@ function Addproduct() {
 
       // STEP 3: Send product to Django
       const response = await fetch(
-        'http://localhost:8000/Inventory/api/product/',
+        'https://viji-django-latest.onrender.com/Inventory/api/product/',
         {
           method: 'POST',
           headers: {
