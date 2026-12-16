@@ -66,7 +66,7 @@ function Login() {
 
       // Get CSRF Cookie
       await axios.get(
-        'http://localhost:8000/csrf/',
+        'https://viji-django-latest.onrender.com/csrf/',
         {
           withCredentials: true
         }
@@ -77,7 +77,7 @@ function Login() {
 
       // Login API
       const response = await axios.post(
-        'http://localhost:8000/login/',
+        'https://viji-django-latest.onrender.com/login/',
         {
           username: username,
           password: password,

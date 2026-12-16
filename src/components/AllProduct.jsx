@@ -50,7 +50,7 @@ function AllProduct() {
     try {
 
       const response = await axios.get(
-        'http://localhost:8000/Inventory/api/product/',
+        'https://viji-django-latest.onrender.com/Inventory/api/product/',
         {
           withCredentials: true
         }
@@ -92,7 +92,7 @@ function AllProduct() {
     try {
 
       await axios.delete(
-        `http://localhost:8000/Inventory/api/product/${id}/`,
+        `https://viji-django-latest.onrender.com/Inventory/api/product/${id}/`,
         {
           withCredentials: true,
           headers: {

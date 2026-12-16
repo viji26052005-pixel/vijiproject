@@ -31,7 +31,7 @@ function Productdetails() {
     try {
 
       const response = await axios.get(
-        `http://localhost:8000/Inventory/api/product/${id}/`,
+        `https://viji-django-latest.onrender.com/Inventory/api/product/${id}/`,
         {
           withCredentials: true
         }

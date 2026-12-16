@@ -55,7 +55,7 @@ function Signup() {
       setLoading(true);
 
       const response = await axios.post(
-        'http://localhost:8000/signup/',
+        'https://viji-django-latest.onrender.com/signup/',
         {
           username: username,
           password: password
