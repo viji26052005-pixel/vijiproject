@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 
@@ -17,27 +16,53 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 
+
+// Django Backend URL
+const API_URL = 'https://viji-django-latest.onrender.com';
+
+
 function AllOrder() {
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
 
-  // Get CSRF Token
-  const getCsrfToken = () => {
-    return document.cookie
-      .split('; ')
-      .find(row => row.startsWith('csrftoken='))
-      ?.split('=')[1];
+
+  // =====================================
+  // GET CSRF TOKEN
+  // =====================================
+
+  const getCsrfToken = async () => {
+
+    const response = await axios.get(
+      `${API_URL}/csrf/`,
+      {
+        withCredentials: true
+      }
+    );
+
+    const csrfToken = response.data?.csrfToken;
+
+    if (!csrfToken) {
+      throw new Error('CSRF token not received');
+    }
+
+    return csrfToken;
+
   };
 
-  // Fetch Orders
+
+  // =====================================
+  // FETCH ALL ORDERS
+  // =====================================
+
   const fetchOrders = async () => {
 
     try {
 
       const response = await axios.get(
-        'https://viji-django-latest.onrender.com/order/api/order/',
+        `${API_URL}/order/api/order/`,
         {
           withCredentials: true
         }
@@ -48,21 +73,25 @@ function AllOrder() {
       setOrders(
         Array.isArray(response.data)
           ? response.data
-          : response.data.results || []
+          : Array.isArray(response.data?.results)
+            ? response.data.results
+            : []
       );
 
       setError('');
 
     } catch (error) {
 
-      console.log('Fetch Status:', error.response?.status);
-      console.log('Fetch Error:', error.response?.data);
+      console.error(
+        'Fetch Orders Error:',
+        error.response?.data || error
+      );
 
       setError(
         error.response?.data?.detail ||
         error.response?.data?.message ||
         error.message ||
-        'Failed to fetch orders. Please login again.'
+        'Failed to fetch orders'
       );
 
     } finally {
@@ -70,58 +99,108 @@ function AllOrder() {
       setLoading(false);
 
     }
+
   };
 
+
+  // =====================================
+  // LOAD ORDERS
+  // =====================================
+
   useEffect(() => {
+
     fetchOrders();
+
   }, []);
 
-  // Update Order
+
+  // =====================================
+  // UPDATE ORDER
+  // =====================================
+
   const handleUpdate = (id) => {
 
     console.log('Update Order:', id);
 
+    // Add your update navigation or API logic here.
+
   };
 
-  // Delete Order
+
+  // =====================================
+  // DELETE ORDER
+  // =====================================
+
   const handleDelete = async (id) => {
 
-    if (!window.confirm('Are you sure you want to delete this order?')) {
+    const confirmDelete = window.confirm(
+      'Are you sure you want to delete this order?'
+    );
+
+    if (!confirmDelete) {
       return;
     }
 
+    setDeletingId(id);
+
     try {
 
-      const csrfToken = getCsrfToken();
+      // STEP 1: Get CSRF Token
+      const csrfToken = await getCsrfToken();
 
+
+      // STEP 2: Delete Order
       await axios.delete(
-        `https://viji-django-latest.onrender.com/order/api/order/${id}/`,
+        `${API_URL}/order/api/order/${id}/`,
         {
           withCredentials: true,
+
           headers: {
             'X-CSRFToken': csrfToken
           }
         }
+      );
 
+
+      // STEP 3: Success Message
       alert('Order deleted successfully');
 
-      fetchOrders();
+
+      // STEP 4: Refresh Orders
+      await fetchOrders();
 
     } catch (error) {
 
-      console.log('Delete Status:', error.response?.status);
-      console.log('Delete Error:', error.response?.data);
+      console.error(
+        'Delete Status:',
+        error.response?.status
+      );
+
+      console.error(
+        'Delete Error:',
+        error.response?.data || error
+      );
 
       alert(
         error.response?.data?.detail ||
+        error.response?.data?.message ||
+        error.message ||
         'Order delete failed'
       );
+
+    } finally {
+
+      setDeletingId(null);
 
     }
 
   };
 
-  // Loading
+
+  // =====================================
+  // LOADING SCREEN
+  // =====================================
+
   if (loading) {
 
     return (
@@ -140,9 +219,16 @@ function AllOrder() {
 
   }
 
+
+  // =====================================
+  // ALL ORDERS UI
+  // =====================================
+
   return (
 
     <Box p={3}>
+
+      {/* PAGE HEADING */}
 
       <Typography
         variant="h4"
@@ -153,6 +239,9 @@ function AllOrder() {
         All Orders Details
       </Typography>
 
+
+      {/* ERROR MESSAGE */}
+
       {error && (
 
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -161,6 +250,9 @@ function AllOrder() {
 
       )}
 
+
+      {/* ORDERS GRID */}
+
       <Grid container spacing={3}>
 
         {orders.length > 0 ? (
@@ -168,7 +260,12 @@ function AllOrder() {
           orders.map((i) => (
 
             <Grid
-              size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
+              size={{
+                xs: 12,
+                sm: 6,
+                md: 4,
+                lg: 3
+              }}
               key={i.id}
             >
 
@@ -176,12 +273,17 @@ function AllOrder() {
 
                 <CardContent>
 
+                  {/* ORDER NUMBER */}
+
                   <Typography
                     variant="h6"
                     fontWeight="bold"
                   >
                     Order Number: {i.order_number}
                   </Typography>
+
+
+                  {/* PRODUCT IMAGE */}
 
                   {i.product_image ? (
 
@@ -206,29 +308,50 @@ function AllOrder() {
 
                   )}
 
+
+                  {/* CUSTOMER REFERENCE */}
+
                   <Typography>
                     Customer Reference: {i.customer_reference}
                   </Typography>
+
+
+                  {/* PRODUCT REFERENCE */}
 
                   <Typography>
                     Product Reference: {i.product_reference}
                   </Typography>
 
+
+                  {/* ORDER DATE */}
+
                   <Typography>
                     Order Date: {i.order_date}
                   </Typography>
+
+
+                  {/* QUANTITY */}
 
                   <Typography>
                     Quantity: {i.quantity}
                   </Typography>
 
+
+                  {/* AMOUNT */}
+
                   <Typography>
                     Amount: ₹{i.amount}
                   </Typography>
 
+
+                  {/* GST AMOUNT */}
+
                   <Typography>
                     GST Amount: ₹{i.gstamount}
                   </Typography>
+
+
+                  {/* BILL AMOUNT */}
 
                   <Typography
                     fontWeight="bold"
@@ -239,7 +362,12 @@ function AllOrder() {
 
                 </CardContent>
 
+
+                {/* ACTION BUTTONS */}
+
                 <CardActions>
+
+                  {/* UPDATE BUTTON */}
 
                   <Button
                     variant="contained"
@@ -249,13 +377,29 @@ function AllOrder() {
                     Update
                   </Button>
 
+
+                  {/* DELETE BUTTON */}
+
                   <Button
                     variant="contained"
                     color="error"
-                    startIcon={<DeleteIcon />}
+                    startIcon={
+                      deletingId === i.id
+                        ? <CircularProgress
+                            size={18}
+                            color="inherit"
+                          />
+                        : <DeleteIcon />
+                    }
                     onClick={() => handleDelete(i.id)}
+                    disabled={deletingId !== null}
                   >
-                    Delete
+
+                    {deletingId === i.id
+                      ? 'Deleting...'
+                      : 'Delete'
+                    }
+
                   </Button>
 
                 </CardActions>
