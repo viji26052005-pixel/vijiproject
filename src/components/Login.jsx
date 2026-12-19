@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import axios from 'axios';
 
@@ -30,6 +29,21 @@ import './Login.css';
 
 import { useNavigate, Link } from 'react-router-dom';
 
+
+// Backend URL
+const API_URL = 'https://viji-django-latest.onrender.com';
+
+
+// Axios Instance
+const api = axios.create({
+  baseURL: API_URL,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+
 function Login() {
 
   const navigate = useNavigate();
@@ -44,102 +58,129 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Get CSRF Token
-  const getCsrfToken = () => {
 
-    return document.cookie
-      .split('; ')
-      .find(row => row.startsWith('csrftoken='))
-      ?.split('=')[1];
+  // =====================================
+  // GET CSRF TOKEN
+  // =====================================
+
+  const getCsrfToken = async () => {
+
+    try {
+
+      const response = await api.get('/csrf/');
+
+      const csrfToken = response.data?.csrfToken;
+
+      if (!csrfToken) {
+        throw new Error('CSRF token not received');
+      }
+
+      return csrfToken;
+
+    } catch (error) {
+
+      console.error('CSRF Request Failed:', error);
+
+      throw error;
+
+    }
 
   };
 
-  // Login API
+
+  // =====================================
+  // LOGIN FUNCTION
+  // =====================================
+
   const handleLogin = async (e) => {
 
     e.preventDefault();
+
+    if (!username.trim() || !password || !role) {
+      setError('Please fill all fields');
+      return;
+    }
 
     setError('');
     setLoading(true);
 
     try {
 
-      // Get CSRF Cookie
-      await axios.get(
-        'https://viji-django-latest.onrender.com/csrf/',
-        {
-          withCredentials: true
-        }
-      );
+      // STEP 1: Get CSRF Token
+      const csrfToken = await getCsrfToken();
 
-      // Read CSRF Token
-      const csrfToken = getCsrfToken();
 
-      // Login API
-      const response = await axios.post(
-        'https://viji-django-latest.onrender.com/login/',
+      // STEP 2: Send Login Request
+      const response = await api.post(
+        '/login/',
         {
-          username: username,
+          username: username.trim(),
           password: password,
           role: role
         },
         {
-          withCredentials: true,
           headers: {
             'X-CSRFToken': csrfToken
           }
         }
       );
 
-      console.log('Login Response:', response.data);
 
-      // Save User Details
-      sessionStorage.setItem(
-        'role',
-        response.data.role
-      );
+      // STEP 3: Check Response
+      if (response.status === 200) {
 
-      sessionStorage.setItem(
-        'username',
-        response.data.username
-      );
+        const userRole = response.data.role;
+        const loggedUsername = response.data.username;
 
-      // Admin Login
-      if (response.data.role === 'admin') {
+        // Save User Information
+        sessionStorage.setItem('role', userRole);
+        sessionStorage.setItem('username', loggedUsername);
 
-        alert('Admin Login Successfully!');
 
-        navigate('/admindashboard');
+        // STEP 4: Admin Login
+        if (userRole === 'admin') {
 
-      }
+          alert('Admin Login Successfully!');
 
-      // Customer Login
-      else if (response.data.role === 'customer') {
+          navigate('/admindashboard', {
+            replace: true
+          });
 
-        alert('Customer Login Successfully!');
+        }
 
-        navigate('/allproduct');
+        // STEP 5: Customer Login
+        else if (userRole === 'customer') {
 
-      }
+          alert('Customer Login Successfully!');
 
-      else {
+          navigate('/allproduct', {
+            replace: true
+          });
 
-        sessionStorage.removeItem('role');
-        sessionStorage.removeItem('username');
+        }
 
-        setError('Invalid user role');
+        else {
+
+          sessionStorage.removeItem('role');
+          sessionStorage.removeItem('username');
+
+          setError('Invalid user role');
+
+        }
 
       }
 
     } catch (error) {
 
-      console.log('Login Error:', error.response?.data);
+      console.error('Login Failed:', error.response?.data || error);
 
-      setError(
+      const errorMessage =
         error.response?.data?.detail ||
         error.response?.data?.message ||
-        'Invalid Username or Password'
-      );
+        error.message ||
+        'Login failed. Please try again.';
+
+      setError(errorMessage);
 
     } finally {
 
@@ -148,6 +189,11 @@ function Login() {
     }
 
   };
+
+
+  // =====================================
+  // LOGIN PAGE UI
+  // =====================================
 
   return (
 
@@ -160,6 +206,7 @@ function Login() {
           <LockOutlined />
         </Avatar>
 
+
         {/* Heading */}
         <Typography
           variant="h4"
@@ -170,6 +217,7 @@ function Login() {
           Welcome Back
         </Typography>
 
+
         <Typography
           textAlign="center"
           color="text.secondary"
@@ -178,16 +226,20 @@ function Login() {
           Please login to your account
         </Typography>
 
+
         {/* Error Message */}
         {error && (
+
           <Alert severity="error" sx={{ mb: 2 }}>
             {error}
           </Alert>
+
         )}
+
 
         <Box component="form" onSubmit={handleLogin}>
 
-          {/* Username */}
+          {/* USERNAME */}
           <TextField
             fullWidth
             label="Username"
@@ -196,6 +248,7 @@ function Login() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Enter your username"
+            autoComplete="username"
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -205,7 +258,8 @@ function Login() {
             }}
           />
 
-          {/* Role Selection */}
+
+          {/* ROLE SELECTION */}
           <TextField
             select
             fullWidth
@@ -233,7 +287,8 @@ function Login() {
 
           </TextField>
 
-          {/* Password */}
+
+          {/* PASSWORD */}
           <TextField
             fullWidth
             label="Password"
@@ -243,6 +298,7 @@ function Login() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
+            autoComplete="current-password"
             InputProps={{
 
               startAdornment: (
@@ -258,8 +314,18 @@ function Login() {
                     onClick={() => setShowPassword(!showPassword)}
                     edge="end"
                     type="button"
+                    aria-label={
+                      showPassword
+                        ? 'Hide password'
+                        : 'Show password'
+                    }
                   >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
+
+                    {showPassword
+                      ? <VisibilityOff />
+                      : <Visibility />
+                    }
+
                   </IconButton>
 
                 </InputAdornment>
@@ -268,7 +334,8 @@ function Login() {
             }}
           />
 
-          {/* Remember Me */}
+
+          {/* REMEMBER ME */}
           <Box className="login-options">
 
             <FormControlLabel
@@ -291,7 +358,8 @@ function Login() {
 
           </Box>
 
-          {/* Login Button */}
+
+          {/* LOGIN BUTTON */}
           <Button
             type="submit"
             fullWidth
@@ -302,14 +370,22 @@ function Login() {
           >
 
             {loading ? (
-              <CircularProgress size={25} color="inherit" />
+
+              <CircularProgress
+                size={25}
+                color="inherit"
+              />
+
             ) : (
+
               'LOGIN'
+
             )}
 
           </Button>
 
-          {/* Signup Link */}
+
+          {/* SIGNUP LINK */}
           <Typography textAlign="center" mt={3}>
 
             Don't have an account?{' '}
