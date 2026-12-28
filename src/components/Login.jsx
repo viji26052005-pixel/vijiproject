@@ -413,10 +413,6 @@
 
 // export default Login;
 
-
-
-
-
 import React, { useState } from 'react';
 import axios from 'axios';
 
@@ -445,15 +441,10 @@ import {
 } from '@mui/icons-material';
 
 import './Login.css';
-
 import { useNavigate, Link } from 'react-router-dom';
 
-
-// Backend URL
 const API_URL = 'https://viji-django-latest.onrender.com';
 
-
-// Axios Instance
 const api = axios.create({
   baseURL: API_URL,
   withCredentials: true,
@@ -461,7 +452,6 @@ const api = axios.create({
     'Content-Type': 'application/json'
   }
 });
-
 
 function Login() {
 
@@ -476,7 +466,6 @@ function Login() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
 
   // LOGIN FUNCTION
   const handleLogin = async (e) => {
@@ -493,28 +482,38 @@ function Login() {
 
     try {
 
-      // LOGIN REQUEST
+      // STEP 1: GET CSRF TOKEN
+      const csrfResponse = await api.get('/csrf/');
+
+      const csrfToken = csrfResponse.data.csrfToken;
+
+      if (!csrfToken) {
+        throw new Error('CSRF token not received from backend.');
+      }
+
+      // STEP 2: LOGIN REQUEST
       const response = await api.post(
         '/login/',
         {
           username: username.trim(),
           password: password,
           role: role
+        },
+        {
+          headers: {
+            'X-CSRFToken': csrfToken
+          }
         }
       );
-
 
       if (response.status === 200) {
 
         const userRole = response.data.role;
         const loggedUsername = response.data.username;
 
-        // Save User Information
         sessionStorage.setItem('role', userRole);
         sessionStorage.setItem('username', loggedUsername);
 
-
-        // Admin Login
         if (userRole === 'admin') {
 
           alert('Admin Login Successfully!');
@@ -523,10 +522,7 @@ function Login() {
             replace: true
           });
 
-        }
-
-        // Customer Login
-        else if (userRole === 'customer') {
+        } else if (userRole === 'customer') {
 
           alert('Customer Login Successfully!');
 
@@ -534,9 +530,7 @@ function Login() {
             replace: true
           });
 
-        }
-
-        else {
+        } else {
 
           sessionStorage.removeItem('role');
           sessionStorage.removeItem('username');
@@ -549,7 +543,10 @@ function Login() {
 
     } catch (error) {
 
-      console.error('Login Failed:', error.response?.data || error);
+      console.error(
+        'Login Failed:',
+        error.response?.data || error
+      );
 
       const errorMessage =
         error.response?.data?.detail ||
@@ -567,8 +564,6 @@ function Login() {
 
   };
 
-
-  // LOGIN PAGE UI
   return (
 
     <Box className="login-container">
@@ -582,16 +577,16 @@ function Login() {
         <Typography
           variant="h4"
           fontWeight="bold"
-          textAlign="center"
-          mb={1}
+          align="center"
+          sx={{ mb: 1 }}
         >
           Welcome Back
         </Typography>
 
         <Typography
-          textAlign="center"
+          align="center"
           color="text.secondary"
-          mb={3}
+          sx={{ mb: 3 }}
         >
           Please login to your account
         </Typography>
@@ -614,12 +609,14 @@ function Login() {
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Enter your username"
             autoComplete="username"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Person color="action" />
-                </InputAdornment>
-              )
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Person color="action" />
+                  </InputAdornment>
+                )
+              }
             }}
           />
 
@@ -632,12 +629,14 @@ function Login() {
             required
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <AdminPanelSettings color="action" />
-                </InputAdornment>
-              )
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <AdminPanelSettings color="action" />
+                  </InputAdornment>
+                )
+              }
             }}
           >
 
@@ -662,38 +661,36 @@ function Login() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
             autoComplete="current-password"
-            InputProps={{
+            slotProps={{
+              input: {
 
-              startAdornment: (
-                <InputAdornment position="start">
-                  <LockOutlined color="action" />
-                </InputAdornment>
-              ),
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <LockOutlined color="action" />
+                  </InputAdornment>
+                ),
 
-              endAdornment: (
-                <InputAdornment position="end">
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowPassword(!showPassword)}
+                      edge="end"
+                      type="button"
+                      aria-label={
+                        showPassword
+                          ? 'Hide password'
+                          : 'Show password'
+                      }
+                    >
+                      {showPassword
+                        ? <VisibilityOff />
+                        : <Visibility />
+                      }
+                    </IconButton>
+                  </InputAdornment>
+                )
 
-                  <IconButton
-                    onClick={() => setShowPassword(!showPassword)}
-                    edge="end"
-                    type="button"
-                    aria-label={
-                      showPassword
-                        ? 'Hide password'
-                        : 'Show password'
-                    }
-                  >
-
-                    {showPassword
-                      ? <VisibilityOff />
-                      : <Visibility />
-                    }
-
-                  </IconButton>
-
-                </InputAdornment>
-              )
-
+              }
             }}
           />
 
@@ -729,18 +726,15 @@ function Login() {
             className="login-button"
             disabled={loading}
           >
-
             {loading ? (
               <CircularProgress size={25} color="inherit" />
             ) : (
               'LOGIN'
             )}
-
           </Button>
 
           {/* SIGNUP LINK */}
-          <Typography textAlign="center" mt={3}>
-
+          <Typography align="center" sx={{ mt: 3 }}>
             Don't have an account?{' '}
 
             <Button
@@ -751,7 +745,6 @@ function Login() {
             >
               Sign Up
             </Button>
-
           </Typography>
 
         </Box>

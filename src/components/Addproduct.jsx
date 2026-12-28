@@ -2,6 +2,8 @@
 import React, { useState } from 'react';
 import './Addproduct.css';
 
+const API_URL = 'https://viji-django-latest.onrender.com';
+
 function Addproduct() {
 
   const [product, setProduct] = useState({
@@ -13,29 +15,52 @@ function Addproduct() {
     image: null
   });
 
+  const [loading, setLoading] = useState(false);
+
+  // =====================================
+  // HANDLE INPUT CHANGE
+  // =====================================
+
   const handleChange = (e) => {
+
     const { name, value, type, checked, files } = e.target;
 
     setProduct(prev => ({
       ...prev,
+
       [name]:
         type === 'checkbox' ? checked :
         type === 'file' ? files[0] :
         value
     }));
+
   };
 
+
+  // =====================================
+  // HANDLE FORM SUBMIT
+  // =====================================
+
   const handleSubmit = async (e) => {
+
     e.preventDefault();
+
+    if (loading) return;
+
+    setLoading(true);
 
     try {
 
-      // STEP 1: Get CSRF token from Django
+      // STEP 1: GET CSRF TOKEN
+
       const csrfResponse = await fetch(
-        'https://viji-django-latest.onrender.com/csrf/',
+        `${API_URL}/csrf/`,
         {
           method: 'GET',
-          credentials: 'include'
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json'
+          }
         }
       );
 
@@ -48,14 +73,16 @@ function Addproduct() {
       const csrfToken = csrfData.csrfToken;
 
       if (!csrfToken) {
-        throw new Error('CSRF token not found');
+        throw new Error('CSRF token not received');
       }
 
-      // STEP 2: Create FormData
+
+      // STEP 2: CREATE FORMDATA
+
       const formData = new FormData();
 
-      formData.append('productname', product.productname);
-      formData.append('productcode', product.productcode);
+      formData.append('productname', product.productname.trim());
+      formData.append('productcode', product.productcode.trim());
       formData.append('price', product.price);
       formData.append('gst', product.gst);
       formData.append('foodproduct', product.foodproduct);
@@ -64,48 +91,100 @@ function Addproduct() {
         formData.append('image', product.image);
       }
 
-      // STEP 3: Send product to Django
+
+      // STEP 3: SEND PRODUCT TO DJANGO
+
       const response = await fetch(
-        'https://viji-django-latest.onrender.com/Inventory/api/product/',
+        `${API_URL}/Inventory/api/product/`,
         {
           method: 'POST',
-          headers: {
-            'X-CSRFToken': csrfToken
-          },
+
           credentials: 'include',
+
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'Accept': 'application/json'
+          },
+
           body: formData
         }
       );
 
-      const data = await response.json();
 
-      if (response.ok) {
+      // STEP 4: READ RESPONSE
 
-        alert('Product added successfully!');
+      const contentType = response.headers.get('content-type');
 
-        setProduct({
-          productname: '',
-          productcode: '',
-          price: '',
-          gst: '',
-          foodproduct: false,
-          image: null
-        });
+      const data = contentType?.includes('application/json')
+        ? await response.json()
+        : await response.text();
 
-        e.target.reset();
 
-      } else {
-        console.log('API Error:', data);
-        alert(JSON.stringify(data));
+      // STEP 5: SUCCESS / ERROR
+
+      if (!response.ok) {
+
+        console.error('API Error:', data);
+
+        if (response.status === 403) {
+          throw new Error(
+            '403 Forbidden: CSRF token or login session problem.'
+          );
+        }
+
+        if (response.status === 401) {
+          throw new Error('Please login again.');
+        }
+
+        throw new Error(
+          typeof data === 'object'
+            ? JSON.stringify(data)
+            : data
+        );
+
       }
 
-    } catch (error) {
-      console.error('Error:', error);
-      alert(error.message);
+
+      alert('Product added successfully!');
+
+      // RESET FORM
+
+      setProduct({
+        productname: '',
+        productcode: '',
+        price: '',
+        gst: '',
+        foodproduct: false,
+        image: null
+      });
+
+      e.target.reset();
+
     }
+
+    catch (error) {
+
+      console.error('Product Add Error:', error);
+
+      alert(error.message);
+
+    }
+
+    finally {
+
+      setLoading(false);
+
+    }
+
   };
 
+
+  // =====================================
+  // UI
+  // =====================================
+
   return (
+
     <div className="product-container">
 
       <h2>Add Product</h2>
@@ -113,6 +192,7 @@ function Addproduct() {
       <form onSubmit={handleSubmit}>
 
         <label>Product Name</label>
+
         <input
           type="text"
           name="productname"
@@ -121,7 +201,9 @@ function Addproduct() {
           required
         />
 
+
         <label>Product Code</label>
+
         <input
           type="text"
           name="productcode"
@@ -130,7 +212,9 @@ function Addproduct() {
           required
         />
 
+
         <label>Price</label>
+
         <input
           type="number"
           name="price"
@@ -139,7 +223,9 @@ function Addproduct() {
           required
         />
 
+
         <label>GST</label>
+
         <input
           type="number"
           name="gst"
@@ -148,6 +234,7 @@ function Addproduct() {
           required
         />
 
+
         <label>
           <input
             type="checkbox"
@@ -155,10 +242,14 @@ function Addproduct() {
             checked={product.foodproduct}
             onChange={handleChange}
           />
+
           Food Product
+
         </label>
 
+
         <label>Product Image</label>
+
         <input
           type="file"
           name="image"
@@ -166,14 +257,22 @@ function Addproduct() {
           onChange={handleChange}
         />
 
-        <button type="submit">
-          Add Product
+
+        <button
+          type="submit"
+          disabled={loading}
+        >
+
+          {loading ? 'Adding Product...' : 'Add Product'}
+
         </button>
 
       </form>
 
     </div>
+
   );
+
 }
 
 export default Addproduct;
