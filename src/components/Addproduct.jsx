@@ -27,7 +27,6 @@ function Addproduct() {
 
     setProduct(prev => ({
       ...prev,
-
       [name]:
         type === 'checkbox' ? checked :
         type === 'file' ? files[0] :
@@ -59,7 +58,7 @@ function Addproduct() {
           method: 'GET',
           credentials: 'include',
           headers: {
-            'Accept': 'application/json'
+            Accept: 'application/json'
           }
         }
       );
@@ -81,18 +80,41 @@ function Addproduct() {
 
       const formData = new FormData();
 
-      formData.append('productname', product.productname.trim());
-      formData.append('productcode', product.productcode.trim());
+      formData.append(
+        'productname',
+        product.productname.trim()
+      );
+
+      formData.append(
+        'productcode',
+        product.productcode.trim()
+      );
+
       formData.append('price', product.price);
       formData.append('gst', product.gst);
-      formData.append('foodproduct', product.foodproduct);
+      formData.append(
+        'foodproduct',
+        String(product.foodproduct)
+      );
 
-      if (product.image) {
-        formData.append('image', product.image);
+
+      // STEP 3: ADD IMAGE
+
+      if (product.image instanceof File) {
+
+        formData.append(
+          'image',
+          product.image,
+          product.image.name
+        );
+
       }
 
+      console.log('Selected Image:', product.image);
+      console.log('FormData Image:', formData.get('image'));
 
-      // STEP 3: SEND PRODUCT TO DJANGO
+
+      // STEP 4: SEND DATA TO DJANGO
 
       const response = await fetch(
         `${API_URL}/Inventory/api/product/`,
@@ -103,7 +125,7 @@ function Addproduct() {
 
           headers: {
             'X-CSRFToken': csrfToken,
-            'Accept': 'application/json'
+            Accept: 'application/json'
           },
 
           body: formData
@@ -111,7 +133,7 @@ function Addproduct() {
       );
 
 
-      // STEP 4: READ RESPONSE
+      // STEP 5: READ RESPONSE
 
       const contentType = response.headers.get('content-type');
 
@@ -120,7 +142,7 @@ function Addproduct() {
         : await response.text();
 
 
-      // STEP 5: SUCCESS / ERROR
+      // STEP 6: CHECK RESPONSE
 
       if (!response.ok) {
 
@@ -145,9 +167,25 @@ function Addproduct() {
       }
 
 
-      alert('Product added successfully!');
+      // STEP 7: CHECK SAVED IMAGE
 
-      // RESET FORM
+      console.log('Product Saved Response:', data);
+
+      if (!data.image) {
+        console.warn('Product saved, but image was not saved.');
+      } else {
+        console.log('Saved Image URL:', data.image);
+      }
+
+
+      alert(
+        data.image
+          ? 'Product and image added successfully!'
+          : 'Product added, but image is missing.'
+      );
+
+
+      // STEP 8: RESET FORM
 
       setProduct({
         productname: '',
@@ -236,6 +274,7 @@ function Addproduct() {
 
 
         <label>
+
           <input
             type="checkbox"
             name="foodproduct"
@@ -256,6 +295,13 @@ function Addproduct() {
           accept="image/*"
           onChange={handleChange}
         />
+
+
+        {product.image && (
+          <p>
+            Selected: {product.image.name}
+          </p>
+        )}
 
 
         <button
